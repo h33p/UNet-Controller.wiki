@@ -6,7 +6,7 @@ There are also modules, which receive callbacks from the controller after each t
 
 The following approach uses virtual function overriding. It is possible to do without any overriding by manually adding in functions, giving extra performance, but it is less clean than function overriding. At the moment there are 10 function that could be overridden, each of them is listed inside of the abstract class BaseController. Here is the description of most of them:
 
-OnStart function is equivalent of Unity's Start function. This is one of the functions that if it is overriden, it is crucial to call the base function, since otherwise controller's data will not be properly setup and a lot of issues will occur.
+OnStart function is equivalent of Unity's Start function. This is one of the functions that if it is overridden, it is crucial to call the base function, since otherwise controller's data will not be properly setup and a lot of issues will occur.
 
 OnBeingDestroyed is called from OnDestroy, it is a place for all cleanup operations. Be sure to call the base function or unregister the controller from the game manager manually.
 
@@ -20,11 +20,11 @@ RunPreMove/RunPostMove are the functions that by design should be called before 
 
 ProcessInterpolation is in place for anything to be interpolated during rendering. While ProcessTeleportaion is called instead if the player moved too much in one tick (could be anything like SetPosition call or big lag).
 
-The example of the application of function overridding is provided inside ExampleCharacter script, implementing AI targets and shooting with time delay.
+The example of the application of function overriding is provided inside ExampleCharacter script, implementing AI targets and shooting with time delay.
 
 ## PredVar
 
-PredVar is a custom data storage type meant for data synchronization and ability to predict. Use this data structure for everything predictable that occurs inside RunCommand and the functions called from it. It is important to note that UNet SyncVars will not work on classes derriving from the Controller since it overrides OnSerialize and OnDeserialize. PredVar is a generic type but network read and write functions need to be implemented for each type. One downside is that PredVar is a class. This is needed for implementing the read and write functions. If it is possible, copying and pasting the whole generic class and defining it as a struct would a lot of performance benefits if accessing the data frequently. Otherwise, the data will be allocated in the heap, but the implementation of the type will be easier and will look like this:
+PredVar is a custom data storage type meant for data synchronization and ability to predict. Use this data structure for everything predictable that occurs inside RunCommand and the functions called from it. It is important to note that UNet SyncVars will not work on classes deriving from the Controller since it overrides OnSerialize and OnDeserialize. PredVar is a generic type but network read and write functions need to be implemented for each type. One downside is that PredVar is a class. This is needed for implementing the read and write functions. If it is possible, copying and pasting the whole generic class and defining it as a struct would a lot of performance benefits if accessing the data frequently. Otherwise, the data will be allocated in the heap, but the implementation of the type will be easier and will look like this:
 ```
 [System.Serializable]
 public class PredVar_uint : PredVar<uint>
