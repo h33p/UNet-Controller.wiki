@@ -4,13 +4,13 @@ There are also modules, which receive callbacks from the controller after each t
 
 # Deriving from the Controller
 
-The following approach uses virtual function overriding. It is possible to do without any overriding by manually adding in functions, giving extra performance, but it is less clean than function overriding. At the moment there are 10 function that could be overridden, each of them is listed inside of the abstract class BaseController. Here is the description of most of them:
+The following approach uses virtual function overriding. It is possible to do without any overriding by manually adding in functions, giving extra performance, but it is less clean than function overriding. At the moment there are 10 functions that could be overridden, each of them is listed inside of the abstract class BaseController. Here is the description of most of them:
 
 OnStart function is equivalent of Unity's Start function. This is one of the functions that if it is overridden, it is crucial to call the base function, since otherwise controller's data will not be properly setup and a lot of issues will occur.
 
 OnBeingDestroyed is called from OnDestroy, it is a place for all cleanup operations. Be sure to call the base function or unregister the controller from the game manager manually.
 
-IsCommandValid checks the user's inputs on the server side for possible external manipulation. Return value of 1 means everything is okay, return value of 0 means something is wrong, that might be an accident and the return value of -1 means that there has been some manipulation of data. On the last case, you are free to consider it as cheating and handle the event accordingly.
+IsCommandValid checks the user's inputs on the server side for possible external manipulation. Return value of 1 means everything is okay, return value of 0 means something is wrong, but that might be an accident and the return value of -1 means that there has been some manipulation of data. On the last case, you are free to consider it as cheating and handle the event accordingly.
 
 InputUpdate is called from the Update loop in order to update the command for any input occurances. The current controller fills in movement axis, look direction, jump and crouch keys. The keys are stored inside a bitfield and there are up to 32 keys available.
 
@@ -24,7 +24,7 @@ The example of the application of function overriding is provided inside Example
 
 ## PredVar
 
-PredVar is a custom data storage type meant for data synchronization and ability to predict. Use this data structure for everything predictable that occurs inside RunCommand and the functions called from it. It is important to note that UNet SyncVars will not work on classes deriving from the Controller since it overrides OnSerialize and OnDeserialize. PredVar is a generic type but network read and write functions need to be implemented for each type. One downside is that PredVar is a class. This is needed for implementing the read and write functions. If it is possible, copying and pasting the whole generic class and defining it as a struct would a lot of performance benefits if accessing the data frequently. Otherwise, the data will be allocated in the heap, but the implementation of the type will be easier and will look like this:
+PredVar is a custom data storage type meant for data synchronization and ability to predict. Use this data structure for everything predictable that occurs inside RunCommand and the functions called from it. It is important to note that UNet SyncVars will not work on classes deriving from the Controller since it overrides OnSerialize and OnDeserialize. PredVar is a generic type but network read and write functions need to be implemented for each type. One downside is that PredVar is a class. This is needed for implementing the read and write functions. If it is possible, copying and pasting the whole generic class and defining it as a struct would bring a lot of performance benefits if accessing the data frequently. Otherwise, the data will be allocated in the heap, but the implementation of the type will be easier and will look like this:
 ```
 [System.Serializable]
 public class PredVar_uint : PredVar<uint>
@@ -40,7 +40,7 @@ public class PredVar_uint : PredVar<uint>
 	}
 }
 ```
-At the moment NetworkReader and NetworkWriter is used for data writing, later on a custom solution might be made making the generic PredVar work without the need of custom implementations.
+At the moment NetworkReader and NetworkWriter is used for data writing, later on a custom solution might be made making the generic PredVar work without the need of per-type implementations.
 
 ## Providing more user input
 
